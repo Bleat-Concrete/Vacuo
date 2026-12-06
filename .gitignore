@@ -1,0 +1,12 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+/build/
+*.translation
+.mono/
+data_*/
+
+# Local / tooling noise
+.mcp_*.log
+.mcp_*.txt
+addons/godot_mcp/
