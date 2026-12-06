@@ -1097,13 +1097,16 @@ func _rebuild_choices() -> void:
 		if not locked:
 			done.text = "— Go to the tuner first —"
 		elif _gs and bool(_gs.get("transmit_armed")):
-			done.text = "— Send from the transmitter to the right of the porthole —"
+			done.text = "— Send from the transmitter (right of porthole) —"
 		elif _gs and bool(_gs.get("guide_mission")):
-			done.text = "— Mission screen blinking: receiver or laser —"
+			done.text = "— Mission screen: place receiver or fire laser —"
 		elif _gs and bool(_gs.get("can_depart")):
 			done.text = "— Use the control stick for the next stop —"
 		else:
 			done.text = "— No options —"
+		done.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		done.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		done.custom_minimum_size = Vector2(PANEL_WIDTH - 56, 0)
 		done.add_theme_color_override("font_color", Color(0.5, 0.55, 0.6))
 		_choices.add_child(done)
 		return
@@ -1113,6 +1116,8 @@ func _rebuild_choices() -> void:
 		btn.text = "%d.  %s" % [idx, str(choice.get("text", ""))]
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		btn.custom_minimum_size = Vector2(0, 0)
 		btn.pressed.connect(_on_choice_pressed.bind(str(choice.get("id", ""))))
 		_choices.add_child(btn)
 		idx += 1
