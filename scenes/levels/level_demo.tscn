@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3 uid="uid://bq8leveldemo01"]
+[gd_scene load_steps=11 format=3 uid="uid://bq8leveldemo01"]
 
 [ext_resource type="Script" path="res://scripts/level_demo.gd" id="1_level"]
 [ext_resource type="PackedScene" path="res://scenes/entities/ship.tscn" id="2_ship"]
@@ -10,7 +10,6 @@
 [ext_resource type="PackedScene" path="res://scenes/entities/goal.tscn" id="8_goal"]
 [ext_resource type="Script" path="res://scripts/camera_follow.gd" id="9_cam"]
 [ext_resource type="Script" path="res://scripts/goal_radar.gd" id="10_radar"]
-[ext_resource type="Script" path="res://scripts/wormhole_exit_marker.gd" id="11_exit"]
 
 [node name="LevelDemo" type="Node2D"]
 script = ExtResource("1_level")
@@ -305,61 +304,61 @@ position = Vector2(2800, 960)
 drift_velocity = Vector2(-8, 1)
 spin_degrees = -11.0
 
-[node name="GateHighIn" parent="World" instance=ExtResource("5_wh")]
-position = Vector2(900, -1100)
-exit_name = "GateHighOut"
+[node name="GateHighA" parent="World" instance=ExtResource("5_wh")]
+position = Vector2(480, -1320)
+rotation = 0.4
+pair_name = "high"
 pair_color = Color(0.3, 0.95, 1, 1)
-label_text = "HIGH → MAIN"
 trigger_radius = 75.0
 
-[node name="GateHighOut" type="Node2D" parent="World"]
-position = Vector2(1400, 40)
-rotation = 0.05
-script = ExtResource("11_exit")
+[node name="GateHighB" parent="World" instance=ExtResource("5_wh")]
+position = Vector2(980, 420)
+rotation = -0.2
+pair_name = "high"
 pair_color = Color(0.3, 0.95, 1, 1)
-label_text = "EXIT: HIGH"
-
-[node name="GateLowIn" parent="World" instance=ExtResource("5_wh")]
-position = Vector2(1100, 1150)
-exit_name = "GateLowOut"
-pair_color = Color(1, 0.7, 0.25, 1)
-label_text = "LOW → MAIN"
 trigger_radius = 75.0
 
-[node name="GateLowOut" type="Node2D" parent="World"]
-position = Vector2(1600, 80)
-rotation = -0.05
-script = ExtResource("11_exit")
+[node name="GateLowA" parent="World" instance=ExtResource("5_wh")]
+position = Vector2(640, 1380)
+rotation = -0.5
+pair_name = "low"
 pair_color = Color(1, 0.7, 0.25, 1)
-label_text = "EXIT: LOW"
-
-[node name="GateSkipIn" parent="World" instance=ExtResource("5_wh")]
-position = Vector2(2050, -650)
-exit_name = "GateSkipOut"
-pair_color = Color(0.85, 0.45, 1, 1)
-label_text = "SKIP → GOAL"
 trigger_radius = 75.0
 
-[node name="GateSkipOut" type="Node2D" parent="World"]
-position = Vector2(3900, 40)
+[node name="GateLowB" parent="World" instance=ExtResource("5_wh")]
+position = Vector2(1980, -260)
+rotation = 0.15
+pair_name = "low"
+pair_color = Color(1, 0.7, 0.25, 1)
+trigger_radius = 75.0
+
+[node name="GateSkipA" parent="World" instance=ExtResource("5_wh")]
+position = Vector2(1680, -920)
 rotation = 0.1
-script = ExtResource("11_exit")
+pair_name = "skip"
 pair_color = Color(0.85, 0.45, 1, 1)
-label_text = "EXIT: SKIP"
-
-[node name="GateBeyondIn" parent="World" instance=ExtResource("5_wh")]
-position = Vector2(5300, 160)
-exit_name = "GateBeyondOut"
-pair_color = Color(0.45, 1, 0.55, 1)
-label_text = "BEYOND → GOAL"
 trigger_radius = 75.0
 
-[node name="GateBeyondOut" type="Node2D" parent="World"]
-position = Vector2(4050, -20)
-rotation = 3.14
-script = ExtResource("11_exit")
+[node name="GateSkipB" parent="World" instance=ExtResource("5_wh")]
+position = Vector2(3580, -320)
+rotation = 0.05
+pair_name = "skip"
+pair_color = Color(0.85, 0.45, 1, 1)
+trigger_radius = 75.0
+
+[node name="GateBeyondA" parent="World" instance=ExtResource("5_wh")]
+position = Vector2(5720, 360)
+rotation = 3.0
+pair_name = "beyond"
 pair_color = Color(0.45, 1, 0.55, 1)
-label_text = "EXIT: BEYOND"
+trigger_radius = 75.0
+
+[node name="GateBeyondB" parent="World" instance=ExtResource("5_wh")]
+position = Vector2(4520, 280)
+rotation = -0.3
+pair_name = "beyond"
+pair_color = Color(0.45, 1, 0.55, 1)
+trigger_radius = 75.0
 
 [node name="BlackHole" parent="World" instance=ExtResource("4_bh")]
 position = Vector2(3050, 560)
@@ -421,7 +420,7 @@ offset_right = 1100.0
 offset_bottom = 52.0
 theme_override_colors/font_color = Color(0.8, 0.9, 1, 0.85)
 theme_override_font_sizes/font_size = 18
-text = "Weak thrust — fall into wells, burn at closest approach  |  Far off-route? find a return wormhole  |  R restart"
+text = "Skim wells to slingshot  |  Wormholes are two-way  |  R restart"
 
 [node name="DebugLabel" type="Label" parent="UILayer"]
 visible = false

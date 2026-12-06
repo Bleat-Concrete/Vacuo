@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://cbqkj3yrun8jg"]
+
+[ext_resource type="Script" path="res://scripts/signal_terminal.gd" id="1_term"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_term"]
+radius = 110.0
+
+[node name="SignalTerminal" type="Area2D"]
+collision_layer = 0
+collision_mask = 1
+monitoring = true
+monitorable = false
+script = ExtResource("1_term")
+interact_radius = 110.0
+target_freq = 2.4
+target_amp = 0.72
+label_text = "RELAY BEACON"
+
+[node name="VisualOuter" type="Polygon2D" parent="."]
+color = Color(1, 0.75, 0.3, 0.28)
+polygon = PackedVector2Array(0, -60.5, 52.4, -30.25, 52.4, 30.25, 0, 60.5, -52.4, 30.25, -52.4, -30.25)
+
+[node name="VisualInner" type="Polygon2D" parent="."]
+color = Color(0.5, 0.35, 0.12, 0.95)
+polygon = PackedVector2Array(0, -24.2, 21, -12.1, 21, 12.1, 0, 24.2, -21, 12.1, -21, -12.1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_term")

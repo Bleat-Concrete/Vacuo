@@ -23,7 +23,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	var gs := get_node_or_null("/root/GameState")
-	if gs != null and bool(gs.get("is_cleared")):
+	if gs != null and (bool(gs.get("is_cleared")) or bool(gs.get("is_tuning"))):
 		return
 
 	if _invincible_time > 0.0:
@@ -103,7 +103,7 @@ func _check_lethal_contact() -> void:
 
 
 func _check_wormholes() -> void:
-	for node in get_tree().get_nodes_in_group("wormhole_entrances"):
+	for node in get_tree().get_nodes_in_group("wormholes"):
 		if node != null and node.has_method("try_teleport_ship"):
 			if node.try_teleport_ship(self):
 				return

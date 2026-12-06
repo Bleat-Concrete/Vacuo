@@ -9,7 +9,7 @@ func _ready() -> void:
 	if _clear_label:
 		_clear_label.visible = false
 	if _hint_label:
-		_hint_label.text = "Skim wells to slingshot — thrust harder near periapsis to escape  |  Return wormholes if lost  |  R restart"
+		_hint_label.text = "Skim wells to slingshot  |  Wormholes are two-way  |  R restart"
 	var gs := get_node_or_null("/root/GameState")
 	if gs != null:
 		if not gs.stage_cleared.is_connected(_on_stage_cleared):

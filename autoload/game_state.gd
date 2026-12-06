@@ -11,6 +11,7 @@ var current_level_path: String = DEFAULT_LEVEL
 var hp: int = MAX_HP
 var is_cleared: bool = false
 var is_restarting: bool = false
+var is_tuning: bool = false
 
 
 func _ready() -> void:
@@ -24,6 +25,7 @@ func _ensure_input_actions() -> void:
 	_bind_keys("move_up", [KEY_W, KEY_UP])
 	_bind_keys("move_down", [KEY_S, KEY_DOWN])
 	_bind_keys("restart", [KEY_R])
+	_bind_keys("interact", [KEY_E])
 
 
 func _bind_keys(action: String, keycodes: Array) -> void:
@@ -40,6 +42,7 @@ func reset_run_state() -> void:
 	hp = MAX_HP
 	is_cleared = false
 	is_restarting = false
+	is_tuning = false
 	hp_changed.emit(hp, MAX_HP)
 
 
