@@ -1,6 +1,5 @@
 extends Control
 
-## Vacuo 舰桥中枢：线性叙事入口 + 调频门闸 + 发射塔 + 飞一趟再回信。
 
 const DialogueDataScript = preload("res://scripts/dialogue_data.gd")
 const PANEL_WIDTH := 440.0
@@ -119,7 +118,6 @@ func _porthole_band_bottom() -> float:
 
 
 func _build_porthole_deck() -> void:
-	## 加大边距与间距后，整图拉伸适配新舷窗框；左右空给读条居中。
 	var frame := PanelContainer.new()
 	frame.name = "PortholeFrame"
 	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -159,7 +157,6 @@ func _load_porthole_texture() -> Texture2D:
 
 
 func _build_fuel_rail() -> void:
-	## 固定在舷窗左侧空隙（不是整页居中）
 	var host := Control.new()
 	host.set_anchors_preset(Control.PRESET_LEFT_WIDE)
 	host.offset_left = MARGIN
@@ -186,7 +183,7 @@ func _build_fuel_rail() -> void:
 	_refresh_fuel()
 
 	var foot := Label.new()
-	foot.text = "燃料"
+	foot.text = "Fuel"
 	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	foot.add_theme_font_size_override("font_size", 12)
 	foot.add_theme_color_override("font_color", C_GREEN)
@@ -200,7 +197,6 @@ func _refresh_fuel() -> void:
 
 
 func _build_transmitter() -> void:
-	## 固定在舷窗右侧空隙（不是整页居中）。上→下：天线→圆点→麦克风→发射
 	var host := Control.new()
 	host.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
 	host.offset_left = -(MARGIN + SIDE_RAIL)
@@ -236,7 +232,6 @@ func _build_transmitter() -> void:
 	col.add_child(dots_box)
 
 	_tx_dots.clear()
-	## 圆点固定直径；用空隔拉开，总高度仍吃满中段
 	for i in range(TX_DOTS):
 		if i > 0:
 			var spacer := Control.new()
@@ -276,7 +271,7 @@ func _build_transmitter() -> void:
 	_tx_mic.add_child(mic_art)
 
 	_tx_foot = Label.new()
-	_tx_foot.text = "发射"
+	_tx_foot.text = "Transmit"
 	_tx_foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_tx_foot.add_theme_font_size_override("font_size", 12)
 	_tx_foot.add_theme_color_override("font_color", C_CYAN)
@@ -304,16 +299,14 @@ func _draw_tx_antenna() -> void:
 		var blink := 0.45 + 0.55 * absf(sin(_tx_blink_t * 5.0))
 		col = Color(C_ORANGE.r, C_ORANGE.g, C_ORANGE.b, blink)
 	else:
-		col = Color(0.28, 0.32, 0.36) ## 常息
+		col = Color(0.28, 0.32, 0.36)
 
-	## A 字形主体
 	var top := Vector2(cx, s.y * 0.38)
 	var bl := Vector2(cx - 14, s.y * 0.88)
 	var br := Vector2(cx + 14, s.y * 0.88)
 	_tx_antenna.draw_line(top, bl, col, 3.2, true)
 	_tx_antenna.draw_line(top, br, col, 3.2, true)
 	_tx_antenna.draw_line(Vector2(cx - 7, s.y * 0.64), Vector2(cx + 7, s.y * 0.64), col, 2.6, true)
-	## 顶部天线感：竖杆 + 两侧短臂
 	_tx_antenna.draw_line(top, Vector2(cx, s.y * 0.1), col, 2.4, true)
 	_tx_antenna.draw_line(Vector2(cx, s.y * 0.16), Vector2(cx - 9, s.y * 0.28), col, 2.0, true)
 	_tx_antenna.draw_line(Vector2(cx, s.y * 0.16), Vector2(cx + 9, s.y * 0.28), col, 2.0, true)
@@ -324,7 +317,6 @@ func _draw_mic(canvas: Control) -> void:
 	var s := canvas.size
 	var c := s * 0.5
 	var col := C_CYAN
-	## 胶囊麦头
 	canvas.draw_circle(c + Vector2(0, -4), 7.0, col)
 	canvas.draw_rect(Rect2(c.x - 7, c.y - 4, 14, 10), col)
 	canvas.draw_arc(c + Vector2(0, 2), 11.0, PI * 0.1, PI * 0.9, 16, col, 2.0, true)
@@ -357,7 +349,7 @@ func _refresh_transmitter() -> void:
 		else:
 			_set_dot_color(_tx_dots[i], Color(0.12, 0.16, 0.18))
 	if _tx_foot:
-		_tx_foot.text = "发射"
+		_tx_foot.text = "Transmit"
 		if armed:
 			_tx_foot.add_theme_color_override("font_color", C_ORANGE)
 		elif lit:
@@ -365,7 +357,6 @@ func _refresh_transmitter() -> void:
 		else:
 			_tx_foot.add_theme_color_override("font_color", Color(0.5, 0.65, 0.7))
 	if _tx_mic:
-		## 麦克风按钮常亮；无武装时点了也不会发射
 		var mic_sb := StyleBoxFlat.new()
 		mic_sb.set_corner_radius_all(22)
 		mic_sb.set_border_width_all(2)
@@ -412,7 +403,7 @@ func _update_tx_anim(_delta: float) -> void:
 		if _gs and _gs.has_method("complete_transmit"):
 			_gs.complete_transmit()
 		_refresh_transmitter()
-		_append_bridge_note("信号已通过发射装置发出。当下不会立刻有结果，过一段时间回站再听。")
+		_append_bridge_note("Signal sent through the transmitter. No immediate result — listen again after some time back at the station.")
 
 
 func _build_console() -> void:
@@ -474,7 +465,7 @@ func _module_shell(title: String, accent: Color) -> PanelContainer:
 
 
 func _make_radar_module() -> Control:
-	var shell := _module_shell("雷达", C_CYAN)
+	var shell := _module_shell("Radar", C_CYAN)
 	var body: VBoxContainer = shell.get_meta("body")
 	var radar := Control.new()
 	radar.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -496,7 +487,7 @@ func _draw_radar(canvas: Control) -> void:
 
 
 func _make_stick_module() -> Control:
-	var shell := _module_shell("操作杆", C_MAGENTA)
+	var shell := _module_shell("Control stick", C_MAGENTA)
 	var body: VBoxContainer = shell.get_meta("body")
 	var btn := Button.new()
 	btn.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -509,7 +500,7 @@ func _make_stick_module() -> Control:
 	art.draw.connect(_draw_stick.bind(art))
 	btn.add_child(art)
 	var tip := Label.new()
-	tip.text = "进入太空迷航"
+	tip.text = "Enter spaceflight"
 	tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	tip.add_theme_font_size_override("font_size", 11)
 	tip.add_theme_color_override("font_color", C_MAGENTA.lightened(0.2))
@@ -528,7 +519,7 @@ func _draw_stick(canvas: Control) -> void:
 
 
 func _make_mission_module() -> Control:
-	var shell := _module_shell("任务屏", Color(0.95, 0.9, 0.35))
+	var shell := _module_shell("Mission screen", Color(0.95, 0.9, 0.35))
 	_mission_shell = shell
 	var body: VBoxContainer = shell.get_meta("body")
 	_mission_btn = Button.new()
@@ -548,13 +539,13 @@ func _refresh_mission_text() -> void:
 	var s: int = int(_gs.get("stop"))
 	match s:
 		1:
-			_mission_btn.text = "地点 1 中继站\n· 文明 A 求援\n· 可放接收器\n· 可发射激光"
+			_mission_btn.text = "Stop 1 — Relay\n· Civ A distress\n· Place receiver\n· Fire laser"
 		2:
-			_mission_btn.text = "地点 2 边境\n· 守望者闲聊\n· 可回信/放接收器\n· 可发射激光"
+			_mission_btn.text = "Stop 2 — Border\n· Watcher chatter\n· Reply / receiver\n· Fire laser"
 		3:
-			_mission_btn.text = "地点 3 回 A\n· 文明 A 后续\n· 听完可再出发"
+			_mission_btn.text = "Stop 3 — Return to A\n· Civ A follow-up\n· Then depart again"
 		_:
-			_mission_btn.text = "地点 4 时间线\n· 守望者回放\n· 本段原型收束"
+			_mission_btn.text = "Stop 4 — Timeline\n· Watcher playback\n· Prototype close"
 
 
 func _update_mission_guide(delta: float) -> void:
@@ -569,7 +560,7 @@ func _update_mission_guide(delta: float) -> void:
 
 
 func _make_tuner_module() -> Control:
-	var shell := _module_shell("调频器", C_CYAN)
+	var shell := _module_shell("Tuner", C_CYAN)
 	var body: VBoxContainer = shell.get_meta("body")
 	var btn := Button.new()
 	btn.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -586,7 +577,7 @@ func _make_tuner_module() -> Control:
 	_tuner_wave.draw.connect(_draw_mini_wave)
 	btn.add_child(_tuner_wave)
 	var tip := Label.new()
-	tip.text = "对准波段"
+	tip.text = "Match the band"
 	tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	tip.add_theme_font_size_override("font_size", 11)
 	tip.add_theme_color_override("font_color", C_CYAN)
@@ -609,7 +600,7 @@ func _draw_mini_wave() -> void:
 
 
 func _make_comm_module() -> Control:
-	var shell := _module_shell("沟通装置", C_ORANGE)
+	var shell := _module_shell("Communicator", C_ORANGE)
 	var body: VBoxContainer = shell.get_meta("body")
 	_receiver = Control.new()
 	_receiver.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -632,7 +623,7 @@ func _make_comm_module() -> Control:
 	_receiver.set_meta("gem", gem)
 
 	_badge = Label.new()
-	_badge.text = "未读"
+	_badge.text = "NEW"
 	_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_badge.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_badge.offset_top = -24
@@ -679,7 +670,6 @@ func _on_receiver_gui_input(event: InputEvent) -> void:
 		var mb := event as InputEventMouseButton
 		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
 			if _gs and not bool(_gs.get("frequency_locked")):
-				## 打开沟通栏，错误在栏内居中
 				_has_unread = false
 				_refresh_receiver()
 				_set_panel_open(true)
@@ -698,9 +688,9 @@ func _enter_spaceflight() -> void:
 		return
 	if _gs.has_method("can_start_flight") and not bool(_gs.can_start_flight()):
 		if bool(_gs.get("transmit_armed")):
-			_append_bridge_note("还有信号等着从右侧发射装置发出。")
+			_append_bridge_note("A signal still needs to go out from the transmitter on the right.")
 		else:
-			_append_bridge_note("当前阶段还不能出发。先处理沟通或任务屏。")
+			_append_bridge_note("Cannot depart yet. Finish the communicator or mission screen first.")
 		return
 	if _gs.has_method("go_flight"):
 		_gs.go_flight()
@@ -739,35 +729,35 @@ func _build_mission_popup() -> void:
 	col.add_theme_constant_override("separation", 10)
 	_mission_popup.add_child(col)
 	var title := Label.new()
-	title.text = "舰桥操作"
+	title.text = "Bridge ops"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 22)
 	title.add_theme_color_override("font_color", Color(0.95, 0.9, 0.45))
 	col.add_child(title)
 
 	var info := Label.new()
-	info.text = "放置接收器 / 开激光都不耗燃料。对某个文明开过激光，下次再联系可能没有回应。"
+	info.text = "Placing a receiver or firing the laser costs no fuel. If you laser a contact, they may not answer next time."
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	info.add_theme_font_size_override("font_size", 16)
 	info.add_theme_color_override("font_color", Color(0.7, 0.75, 0.8))
 	col.add_child(info)
 
 	var b1 := Button.new()
-	b1.text = "放置信号接收器"
+	b1.text = "Place signal receiver"
 	b1.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b1.add_theme_font_size_override("font_size", 18)
 	b1.pressed.connect(_mission_deploy_receiver)
 	col.add_child(b1)
 
 	var b2 := Button.new()
-	b2.text = "发射激光炮"
+	b2.text = "Fire laser"
 	b2.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b2.add_theme_font_size_override("font_size", 18)
 	b2.pressed.connect(_mission_fire_laser)
 	col.add_child(b2)
 
 	var b3 := Button.new()
-	b3.text = "关闭"
+	b3.text = "Close"
 	b3.add_theme_font_size_override("font_size", 16)
 	b3.pressed.connect(_toggle_mission_popup)
 	col.add_child(b3)
@@ -777,11 +767,11 @@ func _mission_deploy_receiver() -> void:
 	if _gs and _gs.has_method("try_place_receiver"):
 		var which := str(_gs.try_place_receiver())
 		if which == "a":
-			_append_bridge_note("已在中继站放下接收器。数量有限；过一段时间再回来才能听收录。")
+			_append_bridge_note("Receiver placed at the relay. Stock is limited; return later to hear the recording.")
 		elif which == "w":
-			_append_bridge_note("已在边境频道旁放下接收器。守望者的自言自语会被录下来。")
+			_append_bridge_note("Receiver placed by the border channel. The Watcher's monologue will be recorded.")
 		else:
-			_append_bridge_note("无法放置：数量不足，或此处不需要 / 已放过。")
+			_append_bridge_note("Cannot place: none left, not needed here, or already placed.")
 	_refresh_transmitter()
 	_mission_open = false
 	_mission_popup.visible = false
@@ -791,11 +781,11 @@ func _mission_fire_laser() -> void:
 	if _gs and _gs.has_method("fire_laser"):
 		var which := str(_gs.fire_laser())
 		if which == "a":
-			_append_bridge_note("激光已射向文明 A 方向。下一次再联系他们，可能不会有回应。")
+			_append_bridge_note("Laser fired toward Civilization A. They may not answer next contact.")
 		elif which == "w":
-			_append_bridge_note("激光已射向边境频道。下一次守望者那边将是静音。")
+			_append_bridge_note("Laser fired at the border channel. Next time the Watcher side will be silent.")
 		else:
-			_append_bridge_note("激光已发射。当前地点没有对应目标。")
+			_append_bridge_note("Laser fired. No matching target at this stop.")
 	_refresh_transmitter()
 	_mission_open = false
 	_mission_popup.visible = false
@@ -803,7 +793,7 @@ func _mission_fire_laser() -> void:
 
 func _append_bridge_note(text: String) -> void:
 	var entries: Array = _thread.get("entries", [])
-	entries.append({"speaker": "舰桥", "color": Color(0.95, 0.85, 0.4), "text": text})
+	entries.append({"speaker": "Bridge", "color": Color(0.95, 0.85, 0.4), "text": text})
 	_thread["entries"] = entries
 	_has_unread = true
 	_refresh_receiver()
@@ -834,7 +824,7 @@ func _build_intro_box() -> void:
 	_intro_box.add_child(col)
 
 	var tag := Label.new()
-	tag.text = "旁白"
+	tag.text = "Aside"
 	tag.add_theme_font_size_override("font_size", 12)
 	tag.add_theme_color_override("font_color", C_CYAN)
 	col.add_child(tag)
@@ -847,7 +837,7 @@ func _build_intro_box() -> void:
 	col.add_child(_intro_label)
 
 	_intro_btn = Button.new()
-	_intro_btn.text = "继续"
+	_intro_btn.text = "Continue"
 	_intro_btn.pressed.connect(_advance_intro)
 	col.add_child(_intro_btn)
 
@@ -857,7 +847,7 @@ func _show_intro() -> void:
 	_intro_index = 0
 	_intro_box.visible = true
 	_intro_label.text = _intro_lines[0]
-	_intro_btn.text = "继续"
+	_intro_btn.text = "Continue"
 
 
 func _advance_intro() -> void:
@@ -877,11 +867,10 @@ func _advance_intro() -> void:
 		return
 	_intro_label.text = _intro_lines[_intro_index]
 	if _intro_index == _intro_lines.size() - 1:
-		_intro_btn.text = "进入舰桥"
+		_intro_btn.text = "Enter bridge"
 
 
 func _build_tune_error() -> void:
-	## 挂在沟通装置栏内居中；_build_dialogue_panel 之后补挂
 	_tune_error = Label.new()
 	_tune_error.name = "TuneError"
 	_tune_error.visible = false
@@ -892,7 +881,7 @@ func _build_tune_error() -> void:
 	_tune_error.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_tune_error.add_theme_font_size_override("font_size", 28)
 	_tune_error.add_theme_color_override("font_color", C_ERR)
-	_tune_error.text = "错误\n请先到调频器对准波段"
+	_tune_error.text = "Error\nTune the band on the tuner first"
 	if _panel:
 		_panel.add_child(_tune_error)
 	else:
@@ -921,7 +910,6 @@ func _build_dialogue_panel() -> void:
 	_panel.offset_left = -PANEL_WIDTH
 	_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	var sb := StyleBoxFlat.new()
-	## 不透明度再拉高
 	sb.bg_color = Color(0.05, 0.07, 0.12, 0.98)
 	sb.border_color = C_CYAN
 	sb.border_width_left = 3
@@ -939,13 +927,13 @@ func _build_dialogue_panel() -> void:
 	var head := HBoxContainer.new()
 	root.add_child(head)
 	var title := Label.new()
-	title.text = "信号日志"
+	title.text = "Signal log"
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.add_theme_font_size_override("font_size", 18)
 	title.add_theme_color_override("font_color", C_CYAN)
 	head.add_child(title)
 	var close_btn := Button.new()
-	close_btn.text = "关闭"
+	close_btn.text = "Close"
 	close_btn.pressed.connect(func() -> void: _set_panel_open(false))
 	head.add_child(close_btn)
 
@@ -961,7 +949,7 @@ func _build_dialogue_panel() -> void:
 
 	var choice_title := Label.new()
 	choice_title.name = "ChoiceTitle"
-	choice_title.text = "回应"
+	choice_title.text = "Reply"
 	choice_title.add_theme_font_size_override("font_size", 13)
 	choice_title.add_theme_color_override("font_color", C_GREEN)
 	root.add_child(choice_title)
@@ -999,7 +987,6 @@ func _reload_thread_from_state() -> void:
 	_refresh_mission_text()
 	_refresh_tune_error()
 	if not bool(_gs.get("frequency_locked")):
-		## 报错用正中大字，不走对话面板
 		_thread = {"entries": [], "choices": []}
 		_has_unread = false
 		return
@@ -1010,8 +997,8 @@ func _reload_thread_from_state() -> void:
 			if bool(_gs.get("a_dialogue_done")):
 				_thread = {
 					"entries": [
-						{"kind": "aside", "text": "文明 A 这段当下对话已记下。结果要过一阵子才会回来。"},
-						{"kind": "aside", "text": "可在任务屏放接收器或开激光，然后从操作杆出发。"},
+						{"kind": "aside", "text": "Civilization A's exchange is logged. Results will take a while."},
+						{"kind": "aside", "text": "Place a receiver or fire the laser on the mission screen, then depart with the control stick."},
 					],
 					"choices": [],
 				}
@@ -1077,7 +1064,7 @@ func _make_entry_block(entry: Dictionary) -> Control:
 	speaker_row.add_theme_constant_override("separation", 8)
 	box.add_child(speaker_row)
 	var speaker := Label.new()
-	speaker.text = str(entry.get("speaker", "信号"))
+	speaker.text = str(entry.get("speaker", "Signal"))
 	speaker.add_theme_font_size_override("font_size", 13)
 	speaker.add_theme_color_override("font_color", entry.get("color", C_CYAN))
 	speaker_row.add_child(speaker)
@@ -1108,15 +1095,15 @@ func _rebuild_choices() -> void:
 		var done := Label.new()
 		var locked := _gs != null and bool(_gs.get("frequency_locked"))
 		if not locked:
-			done.text = "— 先去调频器 —"
+			done.text = "— Go to the tuner first —"
 		elif _gs and bool(_gs.get("transmit_armed")):
-			done.text = "— 到舷窗右侧发射装置发出信号 —"
+			done.text = "— Send from the transmitter to the right of the porthole —"
 		elif _gs and bool(_gs.get("guide_mission")):
-			done.text = "— 任务屏在闪：可放接收器或开激光 —"
+			done.text = "— Mission screen blinking: receiver or laser —"
 		elif _gs and bool(_gs.get("can_depart")):
-			done.text = "— 可用操作杆前往下一地点 —"
+			done.text = "— Use the control stick for the next stop —"
 		else:
-			done.text = "— 暂无选项 —"
+			done.text = "— No options —"
 		done.add_theme_color_override("font_color", Color(0.5, 0.55, 0.6))
 		_choices.add_child(done)
 		return
@@ -1139,8 +1126,8 @@ func _on_choice_pressed(choice_id: String) -> void:
 
 	if s == 1:
 		var pack: Dictionary = DialogueDataScript.a_reply(choice_id)
-		entries.append({"speaker": "你", "color": C_GREEN, "text": str(pack.get("player", ""))})
-		entries.append({"speaker": "未知信号", "color": C_CYAN, "text": str(pack.get("alien", ""))})
+		entries.append({"speaker": "You", "color": C_GREEN, "text": str(pack.get("player", ""))})
+		entries.append({"speaker": "Unknown signal", "color": C_CYAN, "text": str(pack.get("alien", ""))})
 		if str(pack.get("aside", "")) != "":
 			entries.append({"kind": "aside", "text": str(pack.get("aside", ""))})
 		_thread["entries"] = entries

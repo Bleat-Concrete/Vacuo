@@ -165,7 +165,7 @@ offset_right = 1100.0
 offset_bottom = 52.0
 theme_override_colors/font_color = Color(0.8, 0.9, 1, 0.85)
 theme_override_font_sizes/font_size = 18
-text = "返航：向左飞  |  裂隙可双向穿越"
+text = ""
 
 [node name="DebugLabel" type="Label" parent="UILayer"]
 visible = false
@@ -197,7 +197,7 @@ offset_right = 180.0
 offset_bottom = -138.0
 theme_override_colors/font_color = Color(0.7, 0.85, 1, 0.75)
 theme_override_font_sizes/font_size = 14
-text = "返航雷达"
+text = "Course radar"
 
 [node name="ClearLabel" type="Label" parent="UILayer"]
 visible = false
@@ -214,4 +214,4 @@ theme_override_colors/font_color = Color(0.6, 1, 0.75, 1)
 theme_override_font_sizes/font_size = 32
 horizontal_alignment = 1
 vertical_alignment = 1
-text = "已到达信号接收区"
+text = "Signal receive zone reached"

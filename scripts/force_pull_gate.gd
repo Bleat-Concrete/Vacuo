@@ -1,6 +1,5 @@
 extends Area2D
 
-## 飞一段落后强吸；吸入后送到接收区并触发通关提示。
 
 @export var pull_accel: float = 1200.0
 @export var pull_radius: float = 280.0
@@ -85,6 +84,5 @@ func _on_body_entered(body: Node2D) -> void:
 			(body as CharacterBody2D).velocity = Vector2.ZERO
 	var gs := get_node_or_null("/root/GameState")
 	if gs != null and gs.has_method("clear_stage"):
-		## 让关卡走“到达接收区 → 返回操作台”，再在 hub 里推进 stop
 		gs.set("left_for_flight", true)
 		gs.clear_stage()

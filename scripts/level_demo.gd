@@ -32,7 +32,7 @@ func _ensure_return_button() -> void:
 	_return_btn = Button.new()
 	_return_btn.name = "ReturnConsoleBtn"
 	_return_btn.visible = false
-	_return_btn.text = "返回操作台"
+	_return_btn.text = "Return to console"
 	_return_btn.add_theme_font_size_override("font_size", 22)
 	_return_btn.set_anchors_preset(Control.PRESET_CENTER)
 	_return_btn.offset_left = -120
@@ -75,7 +75,7 @@ func _return_to_hub() -> void:
 func _on_stage_cleared() -> void:
 	if _clear_label:
 		_clear_label.visible = true
-		_clear_label.text = "已到达信号接收区"
+		_clear_label.text = "Signal receive zone reached"
 		_clear_label.add_theme_font_size_override("font_size", 32)
 	if _return_btn:
 		_return_btn.visible = true

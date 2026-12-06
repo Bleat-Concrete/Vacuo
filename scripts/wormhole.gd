@@ -1,10 +1,8 @@
 extends Area2D
 
-## Bidirectional rift. 方形碰撞；贴图 chongdong，略大于碰撞。
 
 @export var pair_name: String = ""
 @export var pair_color: Color = Color(0.35, 0.85, 1.0, 1.0)
-## 贴图显示尺寸（宽×高）；碰撞再略小
 @export var rift_size: Vector2 = Vector2(180, 90)
 @export var collision_scale: float = 0.88
 @export var cooldown: float = 0.75
@@ -77,7 +75,6 @@ func _rebuild_shape_and_art() -> void:
 		sprite.texture = rift_texture
 		sprite.centered = true
 		sprite.visible = true
-		## 贴图本体不染色；pair_color 只给标签/备用多边形
 		sprite.modulate = Color(1, 1, 1, 1)
 		var tex_size := rift_texture.get_size()
 		if tex_size.x > 1.0 and tex_size.y > 1.0:

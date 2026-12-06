@@ -425,7 +425,7 @@ offset_right = 1100.0
 offset_bottom = 52.0
 theme_override_colors/font_color = Color(0.8, 0.9, 1, 0.85)
 theme_override_font_sizes/font_size = 18
-text = "掠过引力井弹弓加速  |  虫洞双向  |  R 重开  |  Esc 返回舰桥"
+text = ""
 
 [node name="DebugLabel" type="Label" parent="UILayer"]
 visible = false
@@ -462,7 +462,7 @@ offset_bottom = -138.0
 grow_vertical = 0
 theme_override_colors/font_color = Color(0.7, 0.85, 1, 0.75)
 theme_override_font_sizes/font_size = 14
-text = "RELAY RADAR"
+text = "Course radar"
 
 [node name="ClearLabel" type="Label" parent="UILayer"]
 visible = false
@@ -481,4 +481,4 @@ theme_override_colors/font_color = Color(0.6, 1, 0.75, 1)
 theme_override_font_sizes/font_size = 28
 horizontal_alignment = 1
 vertical_alignment = 1
-text = "已抵达信号中继"
+text = "Signal receive zone reached"

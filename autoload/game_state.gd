@@ -17,20 +17,17 @@ var is_cleared: bool = false
 var is_restarting: bool = false
 var is_tuning: bool = false
 
-## 地点 1–4；飞完一趟回舰桥后 +1
 var stop: int = 1
 var intro_seen: bool = false
 var frequency_locked: bool = false
 var left_for_flight: bool = false
 
-## 文明 A
 var a_reply_id: String = ""
 var a_transmitted: bool = false
 var a_receiver: bool = false
 var a_lasered: bool = false
 var a_dialogue_done: bool = false
 
-## 守望者
 var w_chat_index: int = 0
 var w_chat_finished: bool = false
 var w_transmitted: bool = false
@@ -38,14 +35,13 @@ var w_receiver: bool = false
 var w_lasered: bool = false
 var w_offer_done: bool = false
 
-## 发射 / 引导
 var transmit_armed: bool = false
 var transmit_lights_on: bool = false
-var transmit_target: String = "" ## "a" | "w"
+var transmit_target: String = ""
 var receiver_count: int = MAX_RECEIVERS
 var guide_mission: bool = false
 var can_depart: bool = false
-var optional_transmit: bool = false ## 守望者收尾：可发可不发
+var optional_transmit: bool = false
 
 
 func fuel_filled_for_stop() -> int:
@@ -61,7 +57,6 @@ func fuel_filled_for_stop() -> int:
 
 
 func tuner_targets_for_stop() -> Vector2:
-	## x=freq, y=amp — 每站不同
 	match stop:
 		1:
 			return Vector2(2.8, 0.55)
@@ -151,7 +146,7 @@ func can_start_flight() -> bool:
 	if stop >= 4:
 		return false
 	if transmit_armed:
-		return false ## 必发未发完不能走
+		return false
 	if stop == 1:
 		return a_dialogue_done
 	if stop == 2:
@@ -182,7 +177,6 @@ func mark_returned_from_flight() -> void:
 	transmit_target = ""
 	if stop < 4:
 		stop += 1
-	## 新地点默认要重新调频
 	frequency_locked = false
 	guide_mission = false
 	can_depart = false
@@ -225,7 +219,6 @@ func complete_transmit() -> void:
 
 
 func try_place_receiver() -> String:
-	## 返回 "a" / "w" / "fail"
 	if receiver_count <= 0:
 		return "fail"
 	if stop == 1:
@@ -273,7 +266,6 @@ func finish_a_dialogue(reply_id: String, should_transmit: bool) -> void:
 
 
 func finish_w_offer() -> void:
-	## 守望者不即时回话：只给操作提示，发射可选
 	w_offer_done = true
 	w_chat_finished = true
 	transmit_target = "w"
@@ -293,7 +285,33 @@ func restart_level(reason: String = "restart") -> void:
 
 func _deferred_restart() -> void:
 	reset_run_state()
-	get_tree().call_deferred("change_scene_to_file", current_level_path)
+	var path := current_level_path
+	if path == "" or not ResourceLoader.exists(path):
+		path = flight_scene_for_current_stop()
+		current_level_path = path
+	get_tree().call_deferred("change_scene_to_file", path)
+
+
+func load_current_level() -> void:
+	var path := current_level_path
+	if path == "" or not ResourceLoader.exists(path):
+		path = flight_scene_for_current_stop()
+		current_level_path = path
+	get_tree().call_deferred("change_scene_to_file", path)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("restart"):
+		var tree := get_tree()
+		if tree == null:
+			return
+		var scene := tree.current_scene
+		if scene == null:
+			return
+		var path := str(scene.scene_file_path)
+		if path.begins_with("res://scenes/levels/"):
+			restart_level("manual_restart")
+			get_viewport().set_input_as_handled()
 
 
 func apply_damage(amount: int = 1) -> void:
@@ -313,7 +331,6 @@ func clear_stage() -> void:
 
 
 func force_arrive_next_stop() -> void:
-	## 强制虫洞关卡：直接算飞完
 	left_for_flight = true
 	mark_returned_from_flight()
 	go_hub()

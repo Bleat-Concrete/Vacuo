@@ -1,9 +1,5 @@
 extends CanvasLayer
 
-## Standalone oscilloscope tuner.
-## FREQ = how many cycles fit on screen (wavelength).
-## AMP = peak height.
-## Both waves share one slow drift clock — no fake "phase knob" feel.
 
 signal locked
 signal closed
@@ -13,13 +9,11 @@ signal closed
 @export var target_amp: float = 0.55
 @export var freq_min: float = 1.5
 @export var freq_max: float = 4.2
-## AMP is a fraction of the CRT usable half-height (1.0 = nearly full screen).
 @export var amp_min: float = 0.2
 @export var amp_max: float = 1.0
 @export var freq_tol: float = 0.06
 @export var amp_tol: float = 0.06
 @export var hold_seconds: float = 0.7
-## Shared visual drift (rad/sec). Same for both waves — slow, readable.
 @export var drift_speed: float = 1.15
 
 var player_freq: float = 1.8
@@ -62,7 +56,6 @@ func open_tuner(p_target_freq: float = -1.0, p_target_amp: float = -1.0) -> void
 		target_freq = p_target_freq
 	if p_target_amp > 0.0:
 		target_amp = p_target_amp
-	## 每站初始拧偏，避免同一手感
 	var stage: int = int(gs.get("stop")) if gs else 1
 	player_freq = clampf(lerpf(freq_min, freq_max, 0.15 + 0.12 * float(stage)), freq_min, freq_max)
 	player_amp = clampf(lerpf(amp_min, amp_max, 0.2 + 0.1 * float((stage + 1) % 3)), amp_min, amp_max)
@@ -172,7 +165,7 @@ func _refresh_secondary() -> void:
 	if _secondary_btn == null:
 		return
 	if standalone:
-		_secondary_btn.text = "返回舰桥"
+		_secondary_btn.text = "Return to bridge"
 		_secondary_btn.visible = true
 	else:
 		_secondary_btn.text = "ABORT  (Esc)"
@@ -199,14 +192,14 @@ func _build_ui() -> void:
 	panel.add_child(root)
 
 	var title := Label.new()
-	title.text = "信号调频器"
+	title.text = "Signal tuner"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 24)
 	title.add_theme_color_override("font_color", Color(0.8, 0.95, 1.0))
 	root.add_child(title)
 
 	var hint := Label.new()
-	hint.text = "虚线 = 目标   ·   实线 = 你的波   ·   先拧频率疏密，再拧振幅高低"
+	hint.text = "Dashed = target   ·   Solid = yours   ·   Match frequency spacing, then amplitude"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.add_theme_font_size_override("font_size", 14)
 	hint.add_theme_color_override("font_color", Color(0.62, 0.72, 0.82))
@@ -240,7 +233,7 @@ func _build_ui() -> void:
 	buttons.add_child(_secondary_btn)
 
 	_lock_btn = Button.new()
-	_lock_btn.text = "锁定信号"
+	_lock_btn.text = "Lock signal"
 	_lock_btn.disabled = true
 	_lock_btn.pressed.connect(_complete_lock)
 	buttons.add_child(_lock_btn)
@@ -268,7 +261,7 @@ func _make_knob_column(is_freq: bool) -> Control:
 		knob.set("step", 0.02)
 		knob.set("drag_pixels", 110.0)
 		knob.set("value", player_freq)
-		knob.set("knob_label", "频率")
+		knob.set("knob_label", "FREQ")
 		knob.set("accent", Color(0.45, 0.95, 1.0))
 		_freq_knob = knob
 		_freq_value = value_l
@@ -279,7 +272,7 @@ func _make_knob_column(is_freq: bool) -> Control:
 		knob.set("step", 0.01)
 		knob.set("drag_pixels", 90.0)
 		knob.set("value", player_amp)
-		knob.set("knob_label", "振幅")
+		knob.set("knob_label", "AMP")
 		knob.set("accent", Color(1.0, 0.75, 0.4))
 		_amp_knob = knob
 		_amp_value = value_l
@@ -300,7 +293,7 @@ func _on_amp_changed(v: float) -> void:
 
 func _update_labels() -> void:
 	if _freq_value:
-		_freq_value.text = "%.2f 周期" % player_freq
+		_freq_value.text = "%.2f cycles" % player_freq
 	if _amp_value:
 		_amp_value.text = "%.2f" % player_amp
 
@@ -309,13 +302,13 @@ func _update_status() -> void:
 	if _status == null:
 		return
 	if _solved:
-		_status.text = "已锁定  ·  载波捕获"
+		_status.text = "LOCKED  ·  carrier captured"
 		_status.add_theme_color_override("font_color", Color(0.45, 1.0, 0.7))
 	elif _is_match:
-		_status.text = "频段内  ·  保持 %.0f%%" % clampf(_hold / hold_seconds * 100.0, 0.0, 100.0)
+		_status.text = "IN BAND  ·  hold %.0f%%" % clampf(_hold / hold_seconds * 100.0, 0.0, 100.0)
 		_status.add_theme_color_override("font_color", Color(0.85, 1.0, 0.45))
 	else:
-		_status.text = "搜寻中  ·  先对齐疏密，再对齐高度"
+		_status.text = "SEARCHING  ·  match spacing, then height"
 		_status.add_theme_color_override("font_color", Color(1.0, 0.5, 0.42))
 
 
@@ -338,7 +331,6 @@ func _draw_wave() -> void:
 
 func _draw_sine(size: Vector2, amp: float, cycles: float, drift: float, color: Color, dashed: bool) -> void:
 	var mid_y := size.y * 0.5
-	## amp=1.0 reaches ~84% of half-height so peaks stay inside the CRT.
 	var amp_px := size.y * 0.42 * amp
 	# Frequency = spatial cycle count across the CRT. Drift is shared, not tied to freq.
 	var k := TAU * cycles / size.x

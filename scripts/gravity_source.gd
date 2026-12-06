@@ -1,7 +1,6 @@
 class_name GravitySource
 extends Node2D
 
-## body_radius 控制贴图显示半径；碰撞略小于贴图。
 
 @export var mass: float = 4000000.0
 @export var gravity_strength: float = 1.0
@@ -12,9 +11,7 @@ extends Node2D
 @export var lethal_on_body_hit: bool = true
 @export var fail_reason: String = "planet_impact"
 @export var body_texture: Texture2D
-## 0=圆（行星） 1=椭圆（黑洞，按贴图宽高比）
 @export_enum("circle", "ellipse") var collision_kind: int = 0
-## 碰撞相对贴图再缩一点（0.85~0.92）
 @export var collision_scale: float = 0.88
 
 @onready var _pull_area: Area2D = $PullArea
@@ -61,7 +58,6 @@ func _compute_half_extents(r: float) -> Vector2:
 	if collision_kind == 1 and body_texture != null:
 		var tex_size := body_texture.get_size()
 		var aspect := tex_size.x / maxf(tex_size.y, 1.0)
-		## r = 半短轴（高度一半）；宽按贴图比例拉长
 		return Vector2(r * aspect, r)
 	return Vector2(r, r)
 
@@ -80,7 +76,6 @@ func _apply_collision_shape(shape_node: CollisionShape2D, half: Vector2) -> void
 
 
 func _rebuild_visual(r: float) -> void:
-	## 旧程序多边形：有贴图时藏起来
 	for name in ["Visual", "Horizon", "DiskInner", "DiskOuter"]:
 		var poly := get_node_or_null(name) as CanvasItem
 		if poly:
@@ -122,7 +117,6 @@ func _rebuild_visual(r: float) -> void:
 	var tex_size := body_texture.get_size()
 	if tex_size.x < 1.0 or tex_size.y < 1.0:
 		return
-	## 贴图外接半尺寸 = _half_extents（略大于碰撞）
 	sprite.scale = Vector2(
 		(_half_extents.x * 2.0) / tex_size.x,
 		(_half_extents.y * 2.0) / tex_size.y
