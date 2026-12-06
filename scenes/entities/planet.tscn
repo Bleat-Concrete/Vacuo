@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/gravity_source.gd" id="1_grav"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_pull"]
-radius = 900.0
+radius = 1600.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_core"]
 radius = 56.0
@@ -13,10 +13,11 @@ radius = 56.0
 
 [node name="Planet" type="Node2D"]
 script = ExtResource("1_grav")
-mass = 10000000.0
+mass = 4000000.0
 gravity_strength = 1.0
-soft_radius = 120.0
-influence_radius = 1600.0
+soft_radius = 150.0
+influence_radius = 1500.0
+body_radius = 56.0
 fail_reason = "planet_impact"
 
 [node name="Visual" type="Polygon2D" parent="."]
