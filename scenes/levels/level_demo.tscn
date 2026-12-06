@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3 uid="uid://bq8leveldemo01"]
+[gd_scene load_steps=15 format=3 uid="uid://bq8leveldemo01"]
 
 [ext_resource type="Script" path="res://scripts/level_demo.gd" id="1_level"]
 [ext_resource type="PackedScene" path="res://scenes/entities/ship.tscn" id="2_ship"]
@@ -10,6 +10,10 @@
 [ext_resource type="PackedScene" path="res://scenes/entities/goal.tscn" id="8_goal"]
 [ext_resource type="Script" path="res://scripts/camera_follow.gd" id="9_cam"]
 [ext_resource type="Script" path="res://scripts/goal_radar.gd" id="10_radar"]
+[ext_resource type="Texture2D" path="res://assets/vacuo/planet1.png" id="11_p1"]
+[ext_resource type="Texture2D" path="res://assets/vacuo/planet2.png" id="12_p2"]
+[ext_resource type="Texture2D" path="res://assets/vacuo/planet3.png" id="13_p3"]
+[ext_resource type="Texture2D" path="res://assets/vacuo/planet4.png" id="14_p4"]
 
 [node name="LevelDemo" type="Node2D"]
 script = ExtResource("1_level")
@@ -100,12 +104,12 @@ polygon = PackedVector2Array(-2, 0, 0, -2, 2, 0, 0, 2)
 position = Vector2(0, 40)
 
 [node name="PlanetA" parent="World" instance=ExtResource("3_planet")]
-modulate = Color(0.55, 0.85, 1, 1)
+body_texture = ExtResource("11_p1")
 position = Vector2(780, -220)
 mass = 5800000.0
 soft_radius = 170.0
 influence_radius = 1900.0
-body_radius = 70.0
+body_radius = 108.5
 
 [node name="MoonA1" parent="World" instance=ExtResource("7_moon")]
 position = Vector2(980, -220)
@@ -123,12 +127,12 @@ start_angle = 3.6
 clockwise = true
 
 [node name="PlanetB" parent="World" instance=ExtResource("3_planet")]
-modulate = Color(1, 0.55, 0.35, 1)
+body_texture = ExtResource("13_p3")
 position = Vector2(1650, 360)
 mass = 3600000.0
 soft_radius = 145.0
 influence_radius = 1250.0
-body_radius = 56.0
+body_radius = 86.8
 
 [node name="MoonB1" parent="World" instance=ExtResource("7_moon")]
 position = Vector2(1860, 360)
@@ -138,20 +142,20 @@ orbit_speed = 0.34
 start_angle = 1.2
 
 [node name="PlanetC" parent="World" instance=ExtResource("3_planet")]
-modulate = Color(0.75, 0.9, 1, 1)
+body_texture = ExtResource("12_p2")
 position = Vector2(2480, -280)
 mass = 2600000.0
 soft_radius = 120.0
 influence_radius = 900.0
-body_radius = 42.0
+body_radius = 65.1
 
 [node name="PlanetD" parent="World" instance=ExtResource("3_planet")]
-modulate = Color(0.85, 0.7, 0.35, 1)
+body_texture = ExtResource("14_p4")
 position = Vector2(3200, -40)
 mass = 4200000.0
 soft_radius = 155.0
 influence_radius = 1450.0
-body_radius = 62.0
+body_radius = 96.1
 
 [node name="MoonD1" parent="World" instance=ExtResource("7_moon")]
 position = Vector2(3400, -40)
@@ -207,12 +211,12 @@ drift_velocity = Vector2(-10, 2)
 spin_degrees = -10.0
 
 [node name="PlanetHighA" parent="World" instance=ExtResource("3_planet")]
-modulate = Color(0.65, 1, 0.75, 1)
+body_texture = ExtResource("13_p3")
 position = Vector2(980, -980)
 mass = 2500000.0
 soft_radius = 130.0
 influence_radius = 1000.0
-body_radius = 48.0
+body_radius = 74.4
 
 [node name="MoonHighA" parent="World" instance=ExtResource("7_moon")]
 position = Vector2(1140, -980)
@@ -222,20 +226,20 @@ orbit_speed = 0.28
 start_angle = 0.5
 
 [node name="PlanetHighB" parent="World" instance=ExtResource("3_planet")]
-modulate = Color(0.95, 0.8, 1, 1)
+body_texture = ExtResource("11_p1")
 position = Vector2(2200, -1100)
 mass = 3200000.0
 soft_radius = 140.0
 influence_radius = 1150.0
-body_radius = 56.0
+body_radius = 86.8
 
 [node name="PlanetLowA" parent="World" instance=ExtResource("3_planet")]
-modulate = Color(1, 0.75, 0.55, 1)
+body_texture = ExtResource("14_p4")
 position = Vector2(1200, 980)
 mass = 3000000.0
 soft_radius = 135.0
 influence_radius = 1100.0
-body_radius = 56.0
+body_radius = 86.8
 
 [node name="MoonLowA1" parent="World" instance=ExtResource("7_moon")]
 position = Vector2(1380, 980)
@@ -253,12 +257,12 @@ start_angle = 5.0
 clockwise = true
 
 [node name="PlanetLowB" parent="World" instance=ExtResource("3_planet")]
-modulate = Color(0.55, 0.7, 1, 1)
+body_texture = ExtResource("12_p2")
 position = Vector2(2500, 1050)
 mass = 4000000.0
 soft_radius = 150.0
 influence_radius = 1350.0
-body_radius = 64.0
+body_radius = 99.2
 
 [node name="AsteroidHigh" type="Node2D" parent="World"]
 
@@ -309,74 +313,74 @@ position = Vector2(480, -1320)
 rotation = 0.4
 pair_name = "high"
 pair_color = Color(0.3, 0.95, 1, 1)
-trigger_radius = 75.0
+rift_size = Vector2(180.4, 90.2)
 
 [node name="GateHighB" parent="World" instance=ExtResource("5_wh")]
 position = Vector2(980, 420)
 rotation = -0.2
 pair_name = "high"
 pair_color = Color(0.3, 0.95, 1, 1)
-trigger_radius = 75.0
+rift_size = Vector2(180.4, 90.2)
 
 [node name="GateLowA" parent="World" instance=ExtResource("5_wh")]
 position = Vector2(640, 1380)
 rotation = -0.5
 pair_name = "low"
 pair_color = Color(1, 0.7, 0.25, 1)
-trigger_radius = 75.0
+rift_size = Vector2(180.4, 90.2)
 
 [node name="GateLowB" parent="World" instance=ExtResource("5_wh")]
 position = Vector2(1980, -260)
 rotation = 0.15
 pair_name = "low"
 pair_color = Color(1, 0.7, 0.25, 1)
-trigger_radius = 75.0
+rift_size = Vector2(180.4, 90.2)
 
 [node name="GateSkipA" parent="World" instance=ExtResource("5_wh")]
 position = Vector2(1680, -920)
 rotation = 0.1
 pair_name = "skip"
 pair_color = Color(0.85, 0.45, 1, 1)
-trigger_radius = 75.0
+rift_size = Vector2(180.4, 90.2)
 
 [node name="GateSkipB" parent="World" instance=ExtResource("5_wh")]
 position = Vector2(3580, -320)
 rotation = 0.05
 pair_name = "skip"
 pair_color = Color(0.85, 0.45, 1, 1)
-trigger_radius = 75.0
+rift_size = Vector2(180.4, 90.2)
 
 [node name="GateBeyondA" parent="World" instance=ExtResource("5_wh")]
 position = Vector2(5720, 360)
 rotation = 3.0
 pair_name = "beyond"
 pair_color = Color(0.45, 1, 0.55, 1)
-trigger_radius = 75.0
+rift_size = Vector2(180.4, 90.2)
 
 [node name="GateBeyondB" parent="World" instance=ExtResource("5_wh")]
 position = Vector2(4520, 280)
 rotation = -0.3
 pair_name = "beyond"
 pair_color = Color(0.45, 1, 0.55, 1)
-trigger_radius = 75.0
+rift_size = Vector2(180.4, 90.2)
 
 [node name="BlackHole" parent="World" instance=ExtResource("4_bh")]
 position = Vector2(3050, 560)
 mass = 16000000.0
 soft_radius = 130.0
 influence_radius = 2000.0
-body_radius = 78.0
+body_radius = 120
 
 [node name="Goal" parent="World" instance=ExtResource("8_goal")]
 position = Vector2(4300, 20)
 
 [node name="PlanetBeyond" parent="World" instance=ExtResource("3_planet")]
-modulate = Color(0.7, 0.95, 0.85, 1)
+body_texture = ExtResource("11_p1")
 position = Vector2(4900, -180)
 mass = 3200000.0
 soft_radius = 130.0
 influence_radius = 1100.0
-body_radius = 50.0
+body_radius = 77.5
 
 [node name="MoonBeyond" parent="World" instance=ExtResource("7_moon")]
 position = Vector2(5080, -180)
@@ -414,13 +418,14 @@ lookahead = Vector2(120, 0)
 layer = 20
 
 [node name="HintLabel" type="Label" parent="UILayer"]
+visible = false
 offset_left = 24.0
 offset_top = 20.0
 offset_right = 1100.0
 offset_bottom = 52.0
 theme_override_colors/font_color = Color(0.8, 0.9, 1, 0.85)
 theme_override_font_sizes/font_size = 18
-text = "Skim wells to slingshot  |  Wormholes are two-way  |  R restart"
+text = "掠过引力井弹弓加速  |  虫洞双向  |  R 重开  |  Esc 返回舰桥"
 
 [node name="DebugLabel" type="Label" parent="UILayer"]
 visible = false
@@ -476,4 +481,4 @@ theme_override_colors/font_color = Color(0.6, 1, 0.75, 1)
 theme_override_font_sizes/font_size = 28
 horizontal_alignment = 1
 vertical_alignment = 1
-text = "SIGNAL RELAY REACHED"
+text = "已抵达信号中继"

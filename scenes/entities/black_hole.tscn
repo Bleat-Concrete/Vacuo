@@ -1,6 +1,7 @@
-[gd_scene load_steps=5 format=3 uid="uid://bq8bhvacuo0001"]
+[gd_scene load_steps=6 format=3 uid="uid://bq8bhvacuo0001"]
 
 [ext_resource type="Script" path="res://scripts/gravity_source.gd" id="1_grav"]
+[ext_resource type="Texture2D" path="res://assets/vacuo/heidong.png" id="2_tex"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_pull"]
 radius = 2200.0
@@ -17,20 +18,29 @@ mass = 16000000.0
 gravity_strength = 1.0
 soft_radius = 130.0
 influence_radius = 2000.0
-body_radius = 78.0
+body_radius = 120.0
 fail_reason = "black_hole"
+body_texture = ExtResource("2_tex")
+collision_kind = 1
+collision_scale = 0.86
+
+[node name="BodySprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_tex")
 
 [node name="DiskOuter" type="Polygon2D" parent="."]
+visible = false
 z_index = -2
 color = Color(0.55, 0.18, 0.65, 0.22)
 polygon = PackedVector2Array(160, 0, 113.1, 113.1, 0, 160, -113.1, 113.1, -160, 0, -113.1, -113.1, 0, -160, 113.1, -113.1)
 
 [node name="DiskInner" type="Polygon2D" parent="."]
+visible = false
 z_index = -1
 color = Color(0.75, 0.35, 0.2, 0.35)
 polygon = PackedVector2Array(120, 0, 84.9, 84.9, 0, 120, -84.9, 84.9, -120, 0, -84.9, -84.9, 0, -120, 84.9, -84.9)
 
 [node name="Horizon" type="Polygon2D" parent="."]
+visible = false
 color = Color(0.02, 0.0, 0.04, 1)
 polygon = PackedVector2Array(78, 0, 55.2, 55.2, 0, 78, -55.2, 55.2, -78, 0, -55.2, -55.2, 0, -78, 55.2, -55.2)
 

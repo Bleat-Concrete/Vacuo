@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Vacuo"
 config/description="Narrative signal-relay adventure — Spaceflight demo"
-run/main_scene="res://scenes/levels/tuner_lab.tscn"
+run/main_scene="res://scenes/hub/main_hub.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 

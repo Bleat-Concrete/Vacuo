@@ -53,12 +53,19 @@ func _ready() -> void:
 
 
 func open_tuner(p_target_freq: float = -1.0, p_target_amp: float = -1.0) -> void:
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null and gs.has_method("tuner_targets_for_stop"):
+		var t: Vector2 = gs.tuner_targets_for_stop()
+		target_freq = t.x
+		target_amp = t.y
 	if p_target_freq > 0.0:
 		target_freq = p_target_freq
 	if p_target_amp > 0.0:
 		target_amp = p_target_amp
-	player_freq = clampf(player_freq, freq_min, freq_max)
-	player_amp = clampf(player_amp, amp_min, amp_max)
+	## 每站初始拧偏，避免同一手感
+	var stage: int = int(gs.get("stop")) if gs else 1
+	player_freq = clampf(lerpf(freq_min, freq_max, 0.15 + 0.12 * float(stage)), freq_min, freq_max)
+	player_amp = clampf(lerpf(amp_min, amp_max, 0.2 + 0.1 * float((stage + 1) % 3)), amp_min, amp_max)
 	if _freq_knob and _freq_knob.has_method("set_value_silent"):
 		_freq_knob.set_value_silent(player_freq)
 	if _amp_knob and _amp_knob.has_method("set_value_silent"):
@@ -74,14 +81,14 @@ func open_tuner(p_target_freq: float = -1.0, p_target_amp: float = -1.0) -> void
 	set_process(true)
 	if not standalone:
 		get_tree().paused = true
-	var gs := get_node_or_null("/root/GameState")
 	if gs != null:
 		gs.set("is_tuning", true)
 
 
 func close_tuner() -> void:
 	if standalone:
-		_reset_attempt()
+		get_tree().paused = false
+		get_tree().change_scene_to_file("res://scenes/hub/main_hub.tscn")
 		return
 	visible = false
 	set_process(false)
@@ -147,9 +154,17 @@ func _complete_lock() -> void:
 	_solved = true
 	_update_status()
 	_refresh_secondary()
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null and gs.has_method("lock_frequency"):
+		gs.lock_frequency()
 	await get_tree().create_timer(0.5, true, false, true).timeout
 	locked.emit()
-	if not standalone:
+	if standalone:
+		if gs != null and gs.has_method("go_hub"):
+			gs.go_hub()
+		else:
+			get_tree().change_scene_to_file("res://scenes/hub/main_hub.tscn")
+	else:
 		close_tuner()
 
 
@@ -157,7 +172,7 @@ func _refresh_secondary() -> void:
 	if _secondary_btn == null:
 		return
 	if standalone:
-		_secondary_btn.text = "RESET"
+		_secondary_btn.text = "返回舰桥"
 		_secondary_btn.visible = true
 	else:
 		_secondary_btn.text = "ABORT  (Esc)"
@@ -184,14 +199,14 @@ func _build_ui() -> void:
 	panel.add_child(root)
 
 	var title := Label.new()
-	title.text = "SIGNAL TUNER"
+	title.text = "信号调频器"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 24)
 	title.add_theme_color_override("font_color", Color(0.8, 0.95, 1.0))
 	root.add_child(title)
 
 	var hint := Label.new()
-	hint.text = "Dashed = target   ·   Solid = yours   ·   Twist FREQ (spacing) then AMP (height)"
+	hint.text = "虚线 = 目标   ·   实线 = 你的波   ·   先拧频率疏密，再拧振幅高低"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.add_theme_font_size_override("font_size", 14)
 	hint.add_theme_color_override("font_color", Color(0.62, 0.72, 0.82))
@@ -225,10 +240,11 @@ func _build_ui() -> void:
 	buttons.add_child(_secondary_btn)
 
 	_lock_btn = Button.new()
-	_lock_btn.text = "LOCK SIGNAL"
+	_lock_btn.text = "锁定信号"
 	_lock_btn.disabled = true
 	_lock_btn.pressed.connect(_complete_lock)
 	buttons.add_child(_lock_btn)
+	_refresh_secondary()
 
 
 func _make_knob_column(is_freq: bool) -> Control:
@@ -252,7 +268,7 @@ func _make_knob_column(is_freq: bool) -> Control:
 		knob.set("step", 0.02)
 		knob.set("drag_pixels", 110.0)
 		knob.set("value", player_freq)
-		knob.set("knob_label", "FREQ")
+		knob.set("knob_label", "频率")
 		knob.set("accent", Color(0.45, 0.95, 1.0))
 		_freq_knob = knob
 		_freq_value = value_l
@@ -263,7 +279,7 @@ func _make_knob_column(is_freq: bool) -> Control:
 		knob.set("step", 0.01)
 		knob.set("drag_pixels", 90.0)
 		knob.set("value", player_amp)
-		knob.set("knob_label", "AMP")
+		knob.set("knob_label", "振幅")
 		knob.set("accent", Color(1.0, 0.75, 0.4))
 		_amp_knob = knob
 		_amp_value = value_l
@@ -284,7 +300,7 @@ func _on_amp_changed(v: float) -> void:
 
 func _update_labels() -> void:
 	if _freq_value:
-		_freq_value.text = "%.2f cyc" % player_freq
+		_freq_value.text = "%.2f 周期" % player_freq
 	if _amp_value:
 		_amp_value.text = "%.2f" % player_amp
 
@@ -293,13 +309,13 @@ func _update_status() -> void:
 	if _status == null:
 		return
 	if _solved:
-		_status.text = "LOCKED  ·  carrier acquired"
+		_status.text = "已锁定  ·  载波捕获"
 		_status.add_theme_color_override("font_color", Color(0.45, 1.0, 0.7))
 	elif _is_match:
-		_status.text = "IN BAND  ·  holding %.0f%%" % clampf(_hold / hold_seconds * 100.0, 0.0, 100.0)
+		_status.text = "频段内  ·  保持 %.0f%%" % clampf(_hold / hold_seconds * 100.0, 0.0, 100.0)
 		_status.add_theme_color_override("font_color", Color(0.85, 1.0, 0.45))
 	else:
-		_status.text = "SEARCHING  ·  match cycle spacing, then height"
+		_status.text = "搜寻中  ·  先对齐疏密，再对齐高度"
 		_status.add_theme_color_override("font_color", Color(1.0, 0.5, 0.42))
 
 

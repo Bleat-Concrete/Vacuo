@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/goal_zone.gd" id="1_goal"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_goal"]
-size = Vector2(140, 420)
+size = Vector2(140, 100)
 
 [node name="Goal" type="Area2D" groups=["goal_beacon"]]
 collision_layer = 16
@@ -12,27 +12,14 @@ monitoring = true
 monitorable = false
 script = ExtResource("1_goal")
 
-[node name="GateBack" type="Polygon2D" parent="."]
-color = Color(0.15, 0.55, 0.3, 0.35)
-polygon = PackedVector2Array(-40, -210, 40, -210, 40, 210, -40, 210)
+[node name="ReceivePad" type="Polygon2D" parent="."]
+color = Color(0.3, 1, 0.7, 0.28)
+polygon = PackedVector2Array(-70, -50, 70, -50, 70, 50, -70, 50)
 
-[node name="Beacon" type="Polygon2D" parent="."]
-color = Color(0.25, 0.95, 0.45, 0.92)
-polygon = PackedVector2Array(-28, -190, 28, -190, 28, 190, -28, 190)
-
-[node name="Core" type="Polygon2D" parent="."]
-color = Color(0.75, 1, 0.85, 1)
-polygon = PackedVector2Array(-10, -70, 10, -70, 10, 70, -10, 70)
-
-[node name="TopMarker" type="Polygon2D" parent="."]
-position = Vector2(0, -200)
-color = Color(0.55, 1, 0.7, 1)
-polygon = PackedVector2Array(-18, 0, 18, 0, 0, -18)
-
-[node name="BottomMarker" type="Polygon2D" parent="."]
-position = Vector2(0, 200)
-color = Color(0.55, 1, 0.7, 1)
-polygon = PackedVector2Array(-18, 0, 18, 0, 0, 18)
+[node name="Frame" type="Line2D" parent="."]
+points = PackedVector2Array(-70, -50, 70, -50, 70, 50, -70, 50, -70, -50)
+width = 2.0
+default_color = Color(0.45, 1, 0.7, 0.55)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_goal")

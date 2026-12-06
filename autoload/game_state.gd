@@ -4,14 +4,73 @@ signal hp_changed(current_hp: int, max_hp: int)
 signal stage_cleared
 signal stage_failed(reason: String)
 
-const DEFAULT_LEVEL := "res://scenes/levels/level_demo.tscn"
+const HUB_SCENE := "res://scenes/hub/main_hub.tscn"
+const LEVEL_EAST := "res://scenes/levels/level_demo.tscn"
+const LEVEL_WEST := "res://scenes/levels/level_west.tscn"
+const LEVEL_FORCE := "res://scenes/levels/level_force_wh.tscn"
 const MAX_HP := 3
+const MAX_RECEIVERS := 3
 
-var current_level_path: String = DEFAULT_LEVEL
+var current_level_path: String = LEVEL_EAST
 var hp: int = MAX_HP
 var is_cleared: bool = false
 var is_restarting: bool = false
 var is_tuning: bool = false
+
+## 地点 1–4；飞完一趟回舰桥后 +1
+var stop: int = 1
+var intro_seen: bool = false
+var frequency_locked: bool = false
+var left_for_flight: bool = false
+
+## 文明 A
+var a_reply_id: String = ""
+var a_transmitted: bool = false
+var a_receiver: bool = false
+var a_lasered: bool = false
+var a_dialogue_done: bool = false
+
+## 守望者
+var w_chat_index: int = 0
+var w_chat_finished: bool = false
+var w_transmitted: bool = false
+var w_receiver: bool = false
+var w_lasered: bool = false
+var w_offer_done: bool = false
+
+## 发射 / 引导
+var transmit_armed: bool = false
+var transmit_lights_on: bool = false
+var transmit_target: String = "" ## "a" | "w"
+var receiver_count: int = MAX_RECEIVERS
+var guide_mission: bool = false
+var can_depart: bool = false
+var optional_transmit: bool = false ## 守望者收尾：可发可不发
+
+
+func fuel_filled_for_stop() -> int:
+	match stop:
+		1:
+			return 10
+		2:
+			return 7
+		3:
+			return 4
+		_:
+			return 2
+
+
+func tuner_targets_for_stop() -> Vector2:
+	## x=freq, y=amp — 每站不同
+	match stop:
+		1:
+			return Vector2(2.8, 0.55)
+		2:
+			return Vector2(1.9, 0.78)
+		3:
+			return Vector2(3.6, 0.42)
+		_:
+			return Vector2(2.3, 0.66)
 
 
 func _ready() -> void:
@@ -46,13 +105,182 @@ func reset_run_state() -> void:
 	hp_changed.emit(hp, MAX_HP)
 
 
-func set_level(path: String) -> void:
-	current_level_path = path
+func reset_story() -> void:
+	stop = 1
+	intro_seen = false
+	frequency_locked = false
+	left_for_flight = false
+	a_reply_id = ""
+	a_transmitted = false
+	a_receiver = false
+	a_lasered = false
+	a_dialogue_done = false
+	w_chat_index = 0
+	w_chat_finished = false
+	w_transmitted = false
+	w_receiver = false
+	w_lasered = false
+	w_offer_done = false
+	transmit_armed = false
+	transmit_lights_on = false
+	transmit_target = ""
+	receiver_count = MAX_RECEIVERS
+	guide_mission = false
+	can_depart = false
 
 
-func load_current_level() -> void:
+func go_hub() -> void:
+	is_tuning = false
+	get_tree().paused = false
+	get_tree().call_deferred("change_scene_to_file", HUB_SCENE)
+
+
+func flight_scene_for_current_stop() -> String:
+	match stop:
+		1:
+			return LEVEL_EAST
+		2:
+			return LEVEL_WEST
+		3:
+			return LEVEL_FORCE
+		_:
+			return LEVEL_EAST
+
+
+func can_start_flight() -> bool:
+	if stop >= 4:
+		return false
+	if transmit_armed:
+		return false ## 必发未发完不能走
+	if stop == 1:
+		return a_dialogue_done
+	if stop == 2:
+		return w_offer_done
+	if stop == 3:
+		return true
+	return false
+
+
+func go_flight() -> void:
+	if not can_start_flight():
+		return
+	left_for_flight = true
+	guide_mission = false
+	transmit_armed = false
+	transmit_lights_on = false
+	current_level_path = flight_scene_for_current_stop()
 	reset_run_state()
 	get_tree().call_deferred("change_scene_to_file", current_level_path)
+
+
+func mark_returned_from_flight() -> void:
+	if not left_for_flight:
+		return
+	left_for_flight = false
+	transmit_lights_on = false
+	transmit_armed = false
+	transmit_target = ""
+	if stop < 4:
+		stop += 1
+	## 新地点默认要重新调频
+	frequency_locked = false
+	guide_mission = false
+	can_depart = false
+	if stop == 2:
+		w_chat_index = 0
+		w_chat_finished = false
+		w_offer_done = false
+
+
+func lock_frequency() -> void:
+	frequency_locked = true
+
+
+func arm_transmit(target: String) -> void:
+	transmit_target = target
+	transmit_armed = true
+	optional_transmit = false
+	transmit_lights_on = false
+
+
+func can_use_transmitter() -> bool:
+	return transmit_armed or optional_transmit
+
+
+func complete_transmit() -> void:
+	if not can_use_transmitter():
+		return
+	transmit_armed = false
+	optional_transmit = false
+	transmit_lights_on = true
+	if transmit_target == "a" or stop == 1:
+		a_transmitted = true
+		guide_mission = true
+		can_depart = true
+	elif transmit_target == "w" or stop == 2:
+		w_transmitted = true
+		guide_mission = true
+		can_depart = true
+	transmit_target = ""
+
+
+func try_place_receiver() -> String:
+	## 返回 "a" / "w" / "fail"
+	if receiver_count <= 0:
+		return "fail"
+	if stop == 1:
+		if a_receiver:
+			return "fail"
+		receiver_count -= 1
+		a_receiver = true
+		guide_mission = false
+		can_depart = true
+		return "a"
+	if stop == 2:
+		if w_receiver:
+			return "fail"
+		receiver_count -= 1
+		w_receiver = true
+		guide_mission = false
+		can_depart = true
+		return "w"
+	return "fail"
+
+
+func fire_laser() -> String:
+	if stop == 1:
+		a_lasered = true
+		can_depart = true
+		return "a"
+	if stop == 2:
+		w_lasered = true
+		guide_mission = false
+		can_depart = true
+		return "w"
+	return ""
+
+
+func finish_a_dialogue(reply_id: String, should_transmit: bool) -> void:
+	a_reply_id = reply_id
+	a_dialogue_done = true
+	if should_transmit:
+		arm_transmit("a")
+		guide_mission = false
+		can_depart = false
+	else:
+		guide_mission = true
+		can_depart = true
+
+
+func finish_w_offer() -> void:
+	## 守望者不即时回话：只给操作提示，发射可选
+	w_offer_done = true
+	w_chat_finished = true
+	transmit_target = "w"
+	optional_transmit = true
+	transmit_armed = false
+	guide_mission = true
+	can_depart = true
 
 
 func restart_level(reason: String = "restart") -> void:
@@ -64,7 +292,8 @@ func restart_level(reason: String = "restart") -> void:
 
 
 func _deferred_restart() -> void:
-	load_current_level()
+	reset_run_state()
+	get_tree().call_deferred("change_scene_to_file", current_level_path)
 
 
 func apply_damage(amount: int = 1) -> void:
@@ -81,3 +310,10 @@ func clear_stage() -> void:
 		return
 	is_cleared = true
 	stage_cleared.emit()
+
+
+func force_arrive_next_stop() -> void:
+	## 强制虫洞关卡：直接算飞完
+	left_for_flight = true
+	mark_returned_from_flight()
+	go_hub()

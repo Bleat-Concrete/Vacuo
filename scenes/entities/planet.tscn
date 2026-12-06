@@ -1,6 +1,7 @@
-[gd_scene load_steps=5 format=3 uid="uid://bq8planetvacuo1"]
+[gd_scene load_steps=6 format=3 uid="uid://bq8planetvacuo1"]
 
 [ext_resource type="Script" path="res://scripts/gravity_source.gd" id="1_grav"]
+[ext_resource type="Texture2D" path="res://assets/vacuo/planet1.png" id="2_tex"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_pull"]
 radius = 1600.0
@@ -17,10 +18,17 @@ mass = 4000000.0
 gravity_strength = 1.0
 soft_radius = 150.0
 influence_radius = 1500.0
-body_radius = 56.0
+body_radius = 92.0
 fail_reason = "planet_impact"
+body_texture = ExtResource("2_tex")
+collision_kind = 0
+collision_scale = 0.88
+
+[node name="BodySprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_tex")
 
 [node name="Visual" type="Polygon2D" parent="."]
+visible = false
 color = Color(0.35, 0.65, 0.45, 1)
 polygon = PackedVector2Array(56, 0, 50.4, 24.2, 34.6, 44, 10.9, 54.9, -14.5, 54.1, -36.8, 42.2, -51.4, 22.2, -56, -2.1, -49.6, -26.1, -33.2, -45.1, -9.1, -55.3, 16.3, -53.6, 38.1, -41, 51.8, -20.6)
 
