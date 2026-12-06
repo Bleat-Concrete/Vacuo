@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3 uid="uid://bq8leveldemo01"]
+[gd_scene load_steps=11 format=3 uid="uid://bq8leveldemo01"]
 
 [ext_resource type="Script" path="res://scripts/level_demo.gd" id="1_level"]
 [ext_resource type="PackedScene" path="res://scenes/entities/ship.tscn" id="2_ship"]
@@ -6,9 +6,10 @@
 [ext_resource type="PackedScene" path="res://scenes/entities/black_hole.tscn" id="4_bh"]
 [ext_resource type="PackedScene" path="res://scenes/entities/wormhole.tscn" id="5_wh"]
 [ext_resource type="PackedScene" path="res://scenes/entities/asteroid.tscn" id="6_ast"]
-[ext_resource type="PackedScene" path="res://scenes/entities/satellite.tscn" id="7_sat"]
+[ext_resource type="PackedScene" path="res://scenes/entities/satellite.tscn" id="7_moon"]
 [ext_resource type="PackedScene" path="res://scenes/entities/goal.tscn" id="8_goal"]
 [ext_resource type="Script" path="res://scripts/camera_follow.gd" id="9_cam"]
+[ext_resource type="Script" path="res://scripts/goal_radar.gd" id="10_radar"]
 
 [node name="LevelDemo" type="Node2D"]
 script = ExtResource("1_level")
@@ -59,74 +60,197 @@ color = Color(0.9, 0.95, 1, 0.6)
 polygon = PackedVector2Array(-2, 0, 0, -2, 2, 0, 0, 2)
 
 [node name="Star7" type="Polygon2D" parent="Stars"]
-position = Vector2(3500, -100)
+position = Vector2(3600, -120)
 color = Color(0.9, 0.95, 1, 0.75)
 polygon = PackedVector2Array(-2, 0, 0, -2, 2, 0, 0, 2)
 
 [node name="Star8" type="Polygon2D" parent="Stars"]
-position = Vector2(2500, 300)
+position = Vector2(2500, 320)
 color = Color(0.9, 0.95, 1, 0.45)
+polygon = PackedVector2Array(-2, 0, 0, -2, 2, 0, 0, 2)
+
+[node name="Star9" type="Polygon2D" parent="Stars"]
+position = Vector2(4200, 60)
+color = Color(0.9, 0.95, 1, 0.7)
+polygon = PackedVector2Array(-2, 0, 0, -2, 2, 0, 0, 2)
+
+[node name="Star10" type="Polygon2D" parent="Stars"]
+position = Vector2(1100, 280)
+color = Color(0.9, 0.95, 1, 0.5)
 polygon = PackedVector2Array(-2, 0, 0, -2, 2, 0, 0, 2)
 
 [node name="World" type="Node2D" parent="."]
 
 [node name="Ship" parent="World" instance=ExtResource("2_ship")]
-position = Vector2(0, 0)
+position = Vector2(0, 40)
 
 [node name="PlanetA" parent="World" instance=ExtResource("3_planet")]
-position = Vector2(760, -200)
-mass = 26000.0
-soft_radius = 110.0
-influence_radius = 1200.0
+position = Vector2(820, -260)
+mass = 12000000.0
+soft_radius = 125.0
+influence_radius = 1700.0
+
+[node name="MoonA1" parent="World" instance=ExtResource("7_moon")]
+position = Vector2(1040, -260)
+orbit_center_path = NodePath("../PlanetA")
+orbit_radius = 230.0
+orbit_speed = 0.28
+start_angle = 0.2
+
+[node name="MoonA2" parent="World" instance=ExtResource("7_moon")]
+position = Vector2(700, -420)
+orbit_center_path = NodePath("../PlanetA")
+orbit_radius = 340.0
+orbit_speed = 0.18
+start_angle = 3.4
+clockwise = true
 
 [node name="PlanetB" parent="World" instance=ExtResource("3_planet")]
-position = Vector2(1550, 240)
-mass = 21000.0
-soft_radius = 100.0
-influence_radius = 1050.0
+position = Vector2(1680, 320)
+mass = 11000000.0
+soft_radius = 120.0
+influence_radius = 1600.0
 
-[node name="Satellite" parent="World" instance=ExtResource("7_sat")]
-position = Vector2(1760, 240)
+[node name="MoonB1" parent="World" instance=ExtResource("7_moon")]
+position = Vector2(1900, 320)
 orbit_center_path = NodePath("../PlanetB")
-orbit_radius = 210.0
-orbit_speed = 0.35
-start_angle = 0.5
+orbit_radius = 250.0
+orbit_speed = 0.32
+start_angle = 1.1
 
-[node name="AsteroidField" type="Node2D" parent="World"]
+[node name="PlanetC" parent="World" instance=ExtResource("3_planet")]
+position = Vector2(2550, -340)
+mass = 9500000.0
+soft_radius = 115.0
+influence_radius = 1500.0
 
-[node name="Asteroid1" parent="World/AsteroidField" instance=ExtResource("6_ast")]
-position = Vector2(1950, -120)
-drift_velocity = Vector2(-10, 8)
-spin_degrees = 20.0
+[node name="MoonC1" parent="World" instance=ExtResource("7_moon")]
+position = Vector2(2730, -340)
+orbit_center_path = NodePath("../PlanetC")
+orbit_radius = 200.0
+orbit_speed = 0.4
+start_angle = 5.0
 
-[node name="Asteroid2" parent="World/AsteroidField" instance=ExtResource("6_ast")]
-position = Vector2(2050, 40)
-drift_velocity = Vector2(-14, -6)
-spin_degrees = -16.0
+[node name="AsteroidFieldUpper" type="Node2D" parent="World"]
 
-[node name="Asteroid3" parent="World/AsteroidField" instance=ExtResource("6_ast")]
-position = Vector2(2180, -40)
-drift_velocity = Vector2(-8, 11)
-spin_degrees = 22.0
+[node name="Asteroid1" parent="World/AsteroidFieldUpper" instance=ExtResource("6_ast")]
+position = Vector2(1180, -40)
+drift_velocity = Vector2(-8, 5)
+spin_degrees = 16.0
 
-[node name="Asteroid4" parent="World/AsteroidField" instance=ExtResource("6_ast")]
-position = Vector2(2280, 130)
-drift_velocity = Vector2(-16, 4)
-spin_degrees = -12.0
+[node name="Asteroid2" parent="World/AsteroidFieldUpper" instance=ExtResource("6_ast")]
+position = Vector2(1280, 30)
+drift_velocity = Vector2(-11, -4)
+spin_degrees = -14.0
 
-[node name="Asteroid5" parent="World/AsteroidField" instance=ExtResource("6_ast")]
-position = Vector2(2400, -180)
-drift_velocity = Vector2(-11, 7)
+[node name="Asteroid3" parent="World/AsteroidFieldUpper" instance=ExtResource("6_ast")]
+position = Vector2(1380, -70)
+drift_velocity = Vector2(-7, 8)
 spin_degrees = 18.0
 
+[node name="AsteroidFieldMid" type="Node2D" parent="World"]
+
+[node name="Asteroid4" parent="World/AsteroidFieldMid" instance=ExtResource("6_ast")]
+position = Vector2(2100, 80)
+drift_velocity = Vector2(-9, 3)
+spin_degrees = 12.0
+
+[node name="Asteroid5" parent="World/AsteroidFieldMid" instance=ExtResource("6_ast")]
+position = Vector2(2200, 140)
+drift_velocity = Vector2(-13, -5)
+spin_degrees = -15.0
+
+[node name="Asteroid6" parent="World/AsteroidFieldMid" instance=ExtResource("6_ast")]
+position = Vector2(2320, 40)
+drift_velocity = Vector2(-8, 7)
+spin_degrees = 20.0
+
+[node name="Asteroid7" parent="World/AsteroidFieldMid" instance=ExtResource("6_ast")]
+position = Vector2(2420, 160)
+drift_velocity = Vector2(-10, 2)
+spin_degrees = -10.0
+
+[node name="AsteroidFieldLower" type="Node2D" parent="World"]
+
+[node name="Asteroid8" parent="World/AsteroidFieldLower" instance=ExtResource("6_ast")]
+position = Vector2(3000, 220)
+drift_velocity = Vector2(-7, 4)
+spin_degrees = 14.0
+
+[node name="Asteroid9" parent="World/AsteroidFieldLower" instance=ExtResource("6_ast")]
+position = Vector2(3120, 280)
+drift_velocity = Vector2(-12, -3)
+spin_degrees = -18.0
+
+[node name="PlanetHigh" parent="World" instance=ExtResource("3_planet")]
+position = Vector2(1450, -780)
+mass = 8500000.0
+soft_radius = 110.0
+influence_radius = 1400.0
+
+[node name="MoonHigh" parent="World" instance=ExtResource("7_moon")]
+position = Vector2(1620, -780)
+orbit_center_path = NodePath("../PlanetHigh")
+orbit_radius = 220.0
+orbit_speed = 0.26
+start_angle = 0.8
+
+[node name="PlanetLow" parent="World" instance=ExtResource("3_planet")]
+position = Vector2(2100, 820)
+mass = 9000000.0
+soft_radius = 115.0
+influence_radius = 1450.0
+
+[node name="MoonLow" parent="World" instance=ExtResource("7_moon")]
+position = Vector2(2280, 820)
+orbit_center_path = NodePath("../PlanetLow")
+orbit_radius = 240.0
+orbit_speed = 0.22
+start_angle = 2.4
+clockwise = true
+
+[node name="AsteroidFieldFarHigh" type="Node2D" parent="World"]
+
+[node name="AsteroidH1" parent="World/AsteroidFieldFarHigh" instance=ExtResource("6_ast")]
+position = Vector2(980, -620)
+drift_velocity = Vector2(-6, 3)
+spin_degrees = 12.0
+
+[node name="AsteroidH2" parent="World/AsteroidFieldFarHigh" instance=ExtResource("6_ast")]
+position = Vector2(1120, -700)
+drift_velocity = Vector2(-9, -2)
+spin_degrees = -11.0
+
+[node name="AsteroidH3" parent="World/AsteroidFieldFarHigh" instance=ExtResource("6_ast")]
+position = Vector2(1760, -640)
+drift_velocity = Vector2(-5, 5)
+spin_degrees = 15.0
+
+[node name="AsteroidFieldFarLow" type="Node2D" parent="World"]
+
+[node name="AsteroidL1" parent="World/AsteroidFieldFarLow" instance=ExtResource("6_ast")]
+position = Vector2(1560, 680)
+drift_velocity = Vector2(-8, 2)
+spin_degrees = 10.0
+
+[node name="AsteroidL2" parent="World/AsteroidFieldFarLow" instance=ExtResource("6_ast")]
+position = Vector2(1720, 760)
+drift_velocity = Vector2(-10, -4)
+spin_degrees = -13.0
+
+[node name="AsteroidL3" parent="World/AsteroidFieldFarLow" instance=ExtResource("6_ast")]
+position = Vector2(2480, 700)
+drift_velocity = Vector2(-7, 3)
+spin_degrees = 16.0
+
 [node name="WormholeEntrance" parent="World" instance=ExtResource("5_wh")]
-position = Vector2(2100, -280)
-rotation = -0.3
+position = Vector2(1980, -420)
+rotation = -0.35
 exit_path = NodePath("../WormholeExit")
 
 [node name="WormholeExit" type="Node2D" parent="World"]
-position = Vector2(3300, 40)
-rotation = 0.15
+position = Vector2(3480, 120)
+rotation = 0.2
 
 [node name="ExitVisualOuter" type="Polygon2D" parent="World/WormholeExit"]
 color = Color(0.45, 0.85, 1, 0.35)
@@ -136,19 +260,39 @@ polygon = PackedVector2Array(42, 0, 29.7, 29.7, 0, 42, -29.7, 29.7, -42, 0, -29.
 color = Color(0.15, 0.35, 0.9, 0.85)
 polygon = PackedVector2Array(22, 0, 15.6, 15.6, 0, 22, -15.6, 15.6, -22, 0, -15.6, -15.6, 0, -22, 15.6, -15.6)
 
+[node name="WormholeHighIn" parent="World" instance=ExtResource("5_wh")]
+position = Vector2(1280, -900)
+rotation = 0.4
+exit_path = NodePath("../WormholeHighOut")
+
+[node name="WormholeHighOut" type="Node2D" parent="World"]
+position = Vector2(3800, -280)
+rotation = -0.2
+
+[node name="HighOutVisualOuter" type="Polygon2D" parent="World/WormholeHighOut"]
+color = Color(0.45, 0.85, 1, 0.35)
+polygon = PackedVector2Array(42, 0, 29.7, 29.7, 0, 42, -29.7, 29.7, -42, 0, -29.7, -29.7, 0, -42, 29.7, -29.7)
+
+[node name="HighOutVisualInner" type="Polygon2D" parent="World/WormholeHighOut"]
+color = Color(0.15, 0.35, 0.9, 0.85)
+polygon = PackedVector2Array(22, 0, 15.6, 15.6, 0, 22, -15.6, 15.6, -22, 0, -15.6, -15.6, 0, -22, 15.6, -15.6)
+
 [node name="BlackHole" parent="World" instance=ExtResource("4_bh")]
-position = Vector2(2900, 380)
+position = Vector2(3180, 520)
+mass = 28000000.0
+soft_radius = 150.0
+influence_radius = 2000.0
 
 [node name="Goal" parent="World" instance=ExtResource("8_goal")]
-position = Vector2(3900, 0)
+position = Vector2(4300, 20)
 
 [node name="Camera2D" type="Camera2D" parent="."]
-position = Vector2(80, 0)
+position = Vector2(80, 40)
 script = ExtResource("9_cam")
 target_path = NodePath("World/Ship")
-deadzone_size = Vector2(240, 150)
-follow_lerp = 3.0
-lookahead = Vector2(100, 0)
+deadzone_size = Vector2(220, 140)
+follow_lerp = 2.6
+lookahead = Vector2(120, 0)
 
 [node name="UILayer" type="CanvasLayer" parent="."]
 layer = 20
@@ -156,13 +300,14 @@ layer = 20
 [node name="HintLabel" type="Label" parent="UILayer"]
 offset_left = 24.0
 offset_top = 20.0
-offset_right = 980.0
+offset_right = 1100.0
 offset_bottom = 52.0
 theme_override_colors/font_color = Color(0.8, 0.9, 1, 0.85)
 theme_override_font_sizes/font_size = 18
-text = "WASD thrust  |  Avoid planets / black hole  |  Reach far-right beacon  |  R restart"
+text = "Weak thrust — fall into wells, burn at closest approach to escape faster  |  R restart"
 
 [node name="DebugLabel" type="Label" parent="UILayer"]
+visible = false
 offset_left = 24.0
 offset_top = 56.0
 offset_right = 980.0
@@ -170,6 +315,33 @@ offset_bottom = 88.0
 theme_override_colors/font_color = Color(1, 0.85, 0.35, 1)
 theme_override_font_sizes/font_size = 18
 text = "DEBUG"
+
+[node name="GoalRadar" type="Control" parent="UILayer"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = -140.0
+offset_right = 142.0
+offset_bottom = -16.0
+grow_vertical = 0
+script = ExtResource("10_radar")
+goal_path = NodePath("../../World/Goal")
+radar_radius = 54.0
+range_pixels = 2400.0
+
+[node name="RadarCaption" type="Label" parent="UILayer"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -160.0
+offset_right = 160.0
+offset_bottom = -138.0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.7, 0.85, 1, 0.75)
+theme_override_font_sizes/font_size = 14
+text = "RELAY RADAR"
 
 [node name="ClearLabel" type="Label" parent="UILayer"]
 visible = false

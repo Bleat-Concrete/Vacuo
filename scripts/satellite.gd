@@ -52,7 +52,9 @@ func _physics_process(delta: float) -> void:
 
 
 func _update_position() -> void:
-	var center_pos := Vector2(1550, 240)
-	if _center != null and is_instance_valid(_center):
-		center_pos = _center.global_position
-	global_position = center_pos + Vector2(cos(_angle), sin(_angle)) * orbit_radius
+	if _center == null or not is_instance_valid(_center):
+		if orbit_center_path != NodePath():
+			_center = get_node_or_null(orbit_center_path) as Node2D
+	if _center == null:
+		return
+	global_position = _center.global_position + Vector2(cos(_angle), sin(_angle)) * orbit_radius

@@ -1,13 +1,14 @@
 extends CharacterBody2D
 
-## Tuned for gravity-slingshot play:
-## thrusters are weak corrections; gravity may (and should) push you past powered speed.
+## Weak thrusters. Speed near planets comes from falling into the potential
+## (you are faster at periapsis) and from burning there (Oberth), not from
+## scripted leave-impulses.
 
-@export var thrust_acceleration: float = 85.0
-@export var powered_speed: float = 140.0
-@export var slingshot_speed_cap: float = 520.0
-@export var coast_drag: float = 0.012
-@export var initial_velocity: Vector2 = Vector2(48, 0)
+@export var thrust_acceleration: float = 75.0
+@export var powered_speed: float = 120.0
+@export var absolute_speed_cap: float = 900.0
+@export var coast_drag: float = 0.004
+@export var initial_velocity: Vector2 = Vector2(42, 0)
 @export var rotate_with_velocity: bool = true
 
 var _invincible_time: float = 0.0
@@ -31,15 +32,15 @@ func _physics_process(delta: float) -> void:
 	var input_vector := _read_move_vector()
 	_apply_thrust(input_vector, delta)
 
-	# Gravity is unrestricted so slingshots can exceed powered cruise speed.
+	# Continuous field integration — this is the whole slingshot feel.
 	velocity += gravity_accel * delta
 
-	# Tiny deep-space drag only when nearly outside gravity wells.
-	if input_vector == Vector2.ZERO and gravity_accel.length() < 12.0 and coast_drag > 0.0:
+	# Extremely light drag only in deep space so orbital energy near planets is preserved.
+	if input_vector == Vector2.ZERO and gravity_accel.length() < 8.0 and coast_drag > 0.0:
 		velocity = velocity.lerp(Vector2.ZERO, coast_drag * delta)
 
-	if velocity.length() > slingshot_speed_cap:
-		velocity = velocity.limit_length(slingshot_speed_cap)
+	if velocity.length() > absolute_speed_cap:
+		velocity = velocity.limit_length(absolute_speed_cap)
 
 	move_and_slide()
 
@@ -63,16 +64,18 @@ func _apply_thrust(input_vector: Vector2, delta: float) -> void:
 	var thrust := input_vector * thrust_acceleration * delta
 	var speed := velocity.length()
 	if speed >= powered_speed:
-		# Above cruise: thrusters may redirect, but not add more speed.
+		# Above cruise: thrusters mainly redirect (and enable Oberth aiming).
 		var forward := velocity / speed
 		var accelerating_part := forward * maxf(thrust.dot(forward), 0.0)
-		thrust -= accelerating_part
+		# Still allow a little prograde burn deep in a well (Oberth): if gravity is strong,
+		# do not strip all accelerating thrust.
+		if _sample_gravity().length() < 40.0:
+			thrust -= accelerating_part
+		else:
+			thrust -= accelerating_part * 0.35
 	velocity += thrust
-	# While under power below cruise, keep thrusters from instantly breaking the band.
-	if speed < powered_speed and velocity.length() > powered_speed and thrust_acceleration > 0.0:
-		# Allow staying at most slightly over if gravity already helped; only soft-clamp pure thrust climb.
-		if _sample_gravity().length() < 8.0:
-			velocity = velocity.limit_length(powered_speed)
+	if speed < powered_speed and velocity.length() > powered_speed and _sample_gravity().length() < 10.0:
+		velocity = velocity.limit_length(powered_speed)
 
 
 func _read_move_vector() -> Vector2:
@@ -115,5 +118,5 @@ func _resolve_hazard_collisions() -> void:
 			if gs != null and gs.has_method("apply_damage"):
 				gs.apply_damage(1)
 			grant_invincibility(0.8)
-			velocity += collision.get_normal() * 36.0
+			velocity += collision.get_normal() * 30.0
 			break
